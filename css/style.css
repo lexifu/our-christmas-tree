@@ -302,6 +302,10 @@ img, svg, video, canvas { display: block; }
   z-index: 1;
   width: 100%;
   height: 100%;
+  top: 22px;
+  height: calc(100% - 22px);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 20px);
+  mask-image: linear-gradient(180deg, transparent 0, #000 20px);
   opacity: 0;
   transition: opacity 1.6s ease;
   touch-action: none;
@@ -734,6 +738,15 @@ body.is-modal .fx-canvas { opacity: 0; }
   opacity: 0;
   visibility: hidden;
 }
+.hud::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(4, 6, 13, 0.86) 0%, rgba(4, 6, 13, 0.76) 6%, rgba(4, 6, 13, 0.62) 11%, rgba(4, 6, 13, 0.48) 15%, rgba(4, 6, 13, 0.27) 19%, rgba(4, 6, 13, 0.06) 24%, transparent 30%, transparent 67%, rgba(4, 6, 13, 0.36) 83%, rgba(4, 6, 13, 0.7) 93%, rgba(4, 6, 13, 0.86) 100%);
+}
 .app.is-entered .hud {
   opacity: 1;
   visibility: visible;
@@ -762,29 +775,34 @@ body.is-modal .fx-canvas { opacity: 0; }
 .hud-to {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 5px;
   height: 44px;
   padding-top: 2px;
   min-width: 0;
+  flex: 1 1 auto;
+  max-width: calc(100% - 100px);
+  overflow: hidden;
 }
 .hud-to__star { width: 11px; height: 11px; color: var(--gold-light); filter: drop-shadow(0 0 7px rgba(244, 211, 144, 0.65)); }
 .hud-to__text {
   font-family: var(--font-cn);
-  font-size: 11.5px;
+  font-size: 11.2px;
   font-weight: 500;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.11em;
   color: var(--gold-pale);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 58vw;
+  flex: 0 1 auto;
+  min-width: 0;
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.8);
 }
 .hud-to__line {
-  width: 28px;
+  width: 14px;
   height: 1px;
   background: linear-gradient(90deg, rgba(244, 211, 144, 0.55), transparent);
   flex: 0 0 auto;
+  opacity: 0.8;
 }
 .hud-tools { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
 
@@ -830,27 +848,33 @@ body.is-modal .fx-canvas { opacity: 0; }
   backdrop-filter: blur(12px);
 }
 .hud-progress {
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  margin-top: 11px;
-  padding: 7px 14px 9px;
-  border-radius: 15px;
+  gap: 5px;
+  margin: 0 0 0 1px;
+  padding: 0;
   flex: 0 0 auto;
   pointer-events: auto;
 }
-.hud-progress__row { display: flex; align-items: center; gap: 6px; }
-.hud-progress__star { width: 9px; height: 9px; color: var(--gold-light); filter: drop-shadow(0 0 6px rgba(244, 211, 144, 0.6)); }
+.hud-progress::before {
+  content: "";
+  width: 3px;
+  height: 3px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #ffe9bd, #d9ad64);
+  box-shadow: 0 0 6px rgba(244, 211, 144, 0.7);
+  flex: 0 0 auto;
+}
 .hud-progress__text {
   font-family: var(--font-cn);
-  font-size: 10.5px;
-  font-weight: 500;
-  letter-spacing: 0.13em;
-  color: rgba(255, 248, 234, 0.88);
+  font-size: 9.8px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: rgba(255, 248, 234, 0.74);
   white-space: nowrap;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.8);
 }
-.progress-dots { display: flex; align-items: center; gap: 5px; height: 5px; }
+.progress-dots { display: flex; align-items: center; justify-content: center; gap: 5px; height: 5px; margin: -1px 0 1px; }
 .progress-dot {
   width: 3px;
   height: 3px;
@@ -907,7 +931,8 @@ body.is-modal .fx-canvas { opacity: 0; }
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 3px 6px;
   margin: 0;
   min-height: 20px;
   font-family: var(--font-cn);
@@ -919,6 +944,14 @@ body.is-modal .fx-canvas { opacity: 0; }
 }
 .hud-hint__orn { display: inline-grid; place-items: center; color: var(--gold-light); }
 .hud-hint__orn .ico { width: 11px; height: 11px; filter: drop-shadow(0 0 6px rgba(244, 211, 144, 0.6)); animation: starPulse 3.2s ease-in-out infinite; }
+.hud-hint__sep { font-size: 7px; color: rgba(244, 211, 144, 0.5); margin: 0 1px; }
+.hud-hint__sub {
+  font-family: var(--font-cn);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: rgba(255, 248, 234, 0.5);
+  white-space: nowrap;
+}
 .hud-drag {
   margin: -2px 0 0;
   font-family: var(--font-cn);
@@ -2754,14 +2787,35 @@ body.is-modal .fx-canvas { opacity: 0; }
   .intro__aside--l { left: 46px; transform: translateY(-50%) rotate(180deg); }
   .intro__aside--r { right: 46px; transform: translateY(-50%); }
 }
+@media (min-width: 1000px) {
+  /* On wide screens the tree's crown rises high: move the little italic line up
+     beside the top bar so the star crown never crosses it. */
+  .hud-title-sub {
+    position: absolute;
+    top: calc(var(--safe-top) + 18px);
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    z-index: 2;
+    font-size: 12px;
+    letter-spacing: 0.26em;
+    white-space: nowrap;
+    color: rgba(255, 248, 234, 0.68);
+  }
+}
 @media (min-width: 1100px) {
+  .scene-canvas {
+    top: 34px;
+    height: calc(100% - 34px);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 30px);
+    mask-image: linear-gradient(180deg, transparent 0, #000 30px);
+  }
   .gallery-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
   .gallery-panel { padding-top: calc(var(--safe-top) + 26px); }
   .hud { padding-top: calc(var(--safe-top) + 18px); }
   .hud-top { padding: 0 8px; }
   .hud-title { font-size: 72px; }
   .hud-head { margin-top: 2px; }
-  .hud-progress { margin-top: 13px; }
   .hud-bottom { max-width: 560px; }
   .hud-cta { gap: 12px; }
   .hud-cta .btn { min-width: 170px; height: 50px; }
@@ -2787,7 +2841,9 @@ body.is-modal .fx-canvas { opacity: 0; }
   .hud-title { font-size: 43px; }
   .hud-title-sub { font-size: 12px; letter-spacing: 0.16em; }
   .hud-to__text { font-size: 10.8px; letter-spacing: 0.1em; }
-  .hud-to__line { width: 18px; }
+  .hud-to { gap: 5px; }
+  .hud-to__line { display: none; }
+  .hud-progress__text { font-size: 9.4px; letter-spacing: 0.04em; }
   .orb-btn { width: 42px; height: 42px; }
   .hud-cta .btn { font-size: 12.8px; padding: 0 10px; }
   .hud-footer { font-size: 9.2px; letter-spacing: 0.1em; gap: 5px; }
@@ -2822,8 +2878,9 @@ body.is-modal .fx-canvas { opacity: 0; }
   .hud-to { height: 42px; }
   .hud-title { font-size: clamp(38px, 11vw, 48px); }
   .hud-title-sub { font-size: 11px; margin-top: 2px; }
-  .hud-progress { margin-top: 7px; padding: 5px 12px 7px; gap: 4px; }
-  .hud-drag { display: none; }
+  .hud-hint__sub,
+  .hud-hint__sep { display: none; }
+  .progress-dots { margin: -2px 0 0; }
   .hud-bottom { gap: 6px; }
   .hud-cta .btn { height: 46px; min-height: 46px; }
   .hud-footer { font-size: 9px; }
@@ -2890,9 +2947,9 @@ body.is-modal .fx-canvas { opacity: 0; }
 @media (max-height: 620px) {
   .hud-footer { display: none; }
   .hud-title { font-size: 37px; }
-  .hud-progress { margin-top: 5px; }
   .hud-hint { font-size: 11px; }
-  .hud-drag { display: none; }
+  .hud-hint__sub,
+  .hud-hint__sep { display: none; }
   .hud-cta .btn { height: 44px; min-height: 44px; }
   .loading__emblem { width: 108px; height: 108px; margin-bottom: 10px; }
   .loading__line { font-size: 17px; }
@@ -2924,6 +2981,12 @@ body.is-modal .fx-canvas { opacity: 0; }
   .wish-card__script { font-size: 37px; }
   .wish-card__seal { --seal: 54px; top: -26px; }
   .finale-small { display: none; }
+}
+
+@media (max-height: 680px) {
+  .hud-title-sub { display: none; }
+  .fstep--letter .finale-small { display: none; }
+  .hud-head { margin-top: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3030,4 +3093,29 @@ body.is-modal .fx-canvas { opacity: 0; }
 @keyframes yesGlow {
   0%, 100% { box-shadow: 0 10px 26px rgba(244, 211, 144, 0.22), 0 0 0 0 rgba(244, 211, 144, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.6); }
   50% { box-shadow: 0 12px 32px rgba(244, 211, 144, 0.4), 0 0 0 7px rgba(244, 211, 144, 0), inset 0 1px 0 rgba(255, 255, 255, 0.6); }
+}
+
+/* ----------------------------------------------------------------------------
+ * 16. Local Noto Serif SC subset (OFL) — body copy
+ * -------------------------------------------------------------------------- */
+@font-face {
+  font-family: "Noto Serif SC";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/NotoSerifSC-400.woff") format("woff");
+}
+@font-face {
+  font-family: "Noto Serif SC";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/NotoSerifSC-600.woff") format("woff");
+}
+@font-face {
+  font-family: "Noto Serif SC";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/NotoSerifSC-700.woff") format("woff");
 }

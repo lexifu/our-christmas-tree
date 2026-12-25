@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
@@ -73,6 +73,9 @@
           <svg class="ico hud-to__star" aria-hidden="true"><use href="#i-star"></use></svg>
           <span class="hud-to__text" id="hud-to" data-copy="hud.topLeft">TO 我最喜欢的你</span>
           <span class="hud-to__line" aria-hidden="true"></span>
+          <div class="hud-progress" id="hud-progress" role="group" aria-label="回忆点亮进度">
+            <span class="hud-progress__text" id="hud-progress-text" aria-live="polite">已点亮 0 / 20</span>
+          </div>
         </div>
         <div class="hud-tools">
           <button id="share-btn" class="orb-btn" type="button" aria-label="分享这份心意" data-aria-copy="share.aria" title="分享">
@@ -90,14 +93,6 @@
       <div class="hud-head">
         <h1 class="hud-title" id="hud-title" data-copy="hud.title">Merry Christmas</h1>
         <p class="hud-title-sub" data-copy="hud.titleSub">to my one and only</p>
-      </div>
-
-      <div class="hud-progress glass" id="hud-progress" role="group" aria-label="回忆点亮进度">
-        <div class="hud-progress__row">
-          <svg class="ico hud-progress__star" aria-hidden="true"><use href="#i-star"></use></svg>
-          <span class="hud-progress__text" id="hud-progress-text" aria-live="polite">已点亮 0 / 20</span>
-        </div>
-        <div class="progress-dots" id="progress-dots" aria-hidden="true"></div>
       </div>
 
       <div class="hud-middle">
@@ -123,8 +118,10 @@
         <p class="hud-hint" id="hud-hint">
           <span class="hud-hint__orn" aria-hidden="true"><svg class="ico"><use href="#i-star-small"></use></svg></span>
           <span data-copy="hud.hint">轻触树上的星星，打开我们的回忆</span>
+          <span class="hud-hint__sep" aria-hidden="true">✦</span>
+          <span class="hud-hint__sub" data-copy="hud.dragHint">拖动，旋转这片星河</span>
         </p>
-        <p class="hud-drag" id="hud-drag" data-copy="hud.dragHint">拖动，旋转这片星河</p>
+        <div class="progress-dots" id="progress-dots" aria-hidden="true"></div>
         <div class="hud-cta">
           <button id="all-btn" class="btn btn-ghost" type="button">
             <svg class="ico" aria-hidden="true"><use href="#i-gallery"></use></svg>
@@ -482,7 +479,7 @@
   </noscript>
 
   <!-- Script order is part of the scene/UI contract -->
-  <audio id="bgm" src="assets/audio/music.mp3" preload="auto" loop></audio>
+<audio id="bgm" src="assets/audio/music.mp3" preload="metadata" loop></audio>
   <script src="js/three.min.js"></script>
   <script src="data/memories.js"></script>
   <script src="js/config.js"></script>

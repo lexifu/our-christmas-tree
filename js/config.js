@@ -120,6 +120,9 @@ window.LOVE_CONFIG = {
   },
 
   music: {
-    defaultOn: true
+    defaultOn: true,
+    // 音乐作者交付的 YES 魔音（3.6s 琶音 + 钟琴绽放 + 轻微 boom）；music 保持 1.0 时音量需 ≤0.65 以免削波
+    sfx: ['assets/audio/yes.mp3'],
+    sfxVolume: 0.62
   }
 };

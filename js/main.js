@@ -520,6 +520,7 @@
     this.safe = null;
     this.reduced = motionReduced();
     this.mobile = Math.min(window.innerWidth || 390, window.innerHeight || 844) < 620;
+    this.short = Math.min(window.innerWidth || 390, window.innerHeight || 844) < 680;
     this.maxParts = this.reduced ? 230 : (this.mobile ? 560 : 900);
     this.maxPetals = this.reduced ? 10 : (this.mobile ? 22 : 36);
     this._tick = this._tick.bind(this);
@@ -538,6 +539,7 @@
     if (this.w === w && this.h === h && this.dpr === dpr) return;
     this.w = w; this.h = h; this.dpr = dpr;
     this.mobile = Math.min(w, h) < 620;
+    this.short = Math.min(w, h) < 680;
     this.canvas.width = Math.max(1, Math.round(w * dpr));
     this.canvas.height = Math.max(1, Math.round(h * dpr));
     this.canvas.style.width = w + 'px';
@@ -610,21 +612,21 @@
     var w = this.w, h = this.h, r = this.safe, a = [];
     if (r) {
       var topSpace = r.top - 10;
-      if (topSpace > 86) {
-        var ty = Math.max(46, Math.min(r.top - 58, topSpace * 0.54));
+      if (topSpace > 78) {
+        var ty = Math.max(44, Math.min(r.top - 48, topSpace * 0.52));
         a.push({ x: w * 0.5, y: ty });
-        if (w > 330 && topSpace > 128) {
-          a.push({ x: w * 0.21, y: Math.min(ty + 4, r.top - 60) });
-          a.push({ x: w * 0.79, y: Math.min(ty + 4, r.top - 60) });
+        if (w > 330 && topSpace > 98) {
+          a.push({ x: w * 0.24, y: Math.max(44, Math.min(ty + 2, r.top - 50)) });
+          a.push({ x: w * 0.76, y: Math.max(44, Math.min(ty + 2, r.top - 50)) });
         }
       }
       var botSpace = h - r.bottom - 10;
-      if (botSpace > 86) {
-        var by = Math.min(h - 50, r.bottom + Math.min(64, botSpace * 0.54));
+      if (botSpace > 54) {
+        var by = Math.min(h - 44, r.bottom + Math.max(26, Math.min(64, botSpace * 0.55)));
         a.push({ x: w * 0.5, y: by });
-        if (w > 330 && botSpace > 128) {
-          a.push({ x: w * 0.21, y: Math.min(h - 50, by + 2) });
-          a.push({ x: w * 0.79, y: Math.min(h - 50, by + 2) });
+        if (w > 330 && botSpace > 98) {
+          a.push({ x: w * 0.24, y: Math.min(h - 44, by + 1) });
+          a.push({ x: w * 0.76, y: Math.min(h - 44, by + 1) });
         }
       }
       var sideL = r.left - 14;
@@ -741,9 +743,10 @@
     a.x += (Math.random() * 2 - 1) * Math.min(36, this.w * 0.06);
     var kind = Math.random() < 0.55 ? 'heart' : 'gold';
     var mobile = this.mobile;
+    var short = this.short;
     var size = kind === 'heart'
-      ? (mobile ? 50 + Math.random() * 13 : 62 + Math.random() * 24)
-      : (mobile ? 66 + Math.random() * 18 : 86 + Math.random() * 26);
+      ? (mobile ? (short ? 42 + Math.random() * 10 : 50 + Math.random() * 13) : 62 + Math.random() * 24)
+      : (mobile ? (short ? 54 + Math.random() * 14 : 66 + Math.random() * 18) : 86 + Math.random() * 26);
     if (immediate || this.reduced || Math.random() < 0.5) {
       if (kind === 'heart') this._heartBurst(a.x, a.y, size, Math.random() < 0.32 ? 'gold' : 'rose');
       else this._goldBurst(a.x, a.y, size);
@@ -811,10 +814,10 @@
       // opening flourish
       var anchors = this._anchors();
       var first = anchors[0];
-      this._heartBurst(first.x, first.y, this.mobile ? 58 : 78, 'gold');
+      this._heartBurst(first.x, first.y, this.mobile ? (this.short ? 48 : 58) : 78, 'gold');
       var bottomAnchor = anchors.length > 3 ? anchors[3] : anchors[anchors.length - 1];
       if (bottomAnchor && bottomAnchor !== first) {
-        this._goldBurst(bottomAnchor.x, bottomAnchor.y, this.mobile ? 68 : 92);
+        this._goldBurst(bottomAnchor.x, bottomAnchor.y, this.mobile ? (this.short ? 56 : 68) : 92);
       }
     } else {
       for (var j = 0; j < 6; j++) this._spawnPetal(true);
@@ -1286,10 +1289,8 @@
    * ======================================================================== */
   function updateProgressUI() {
     var count = state.viewedCount;
-    var txt;
-    if (count <= 0) txt = UI.hud.progressZero || fmt(UI.hud.progress, { viewed: 0, total: TOTAL });
-    else if (count >= TOTAL) txt = UI.hud.progressAll || fmt(UI.hud.progress, { viewed: count, total: TOTAL });
-    else txt = fmt(UI.hud.progress, { viewed: count, total: TOTAL });
+    // compact top-line progress; all-viewed / zero states are announced by the banner & viewer strip
+    var txt = fmt(UI.hud.progress, { viewed: count, total: TOTAL });
     if (dom.hudProgressText) dom.hudProgressText.textContent = txt;
     for (var i = 0; i < progressDots.length; i++) progressDots[i].classList.toggle('is-lit', isViewed(i));
     if (dom.allBtnCount) dom.allBtnCount.textContent = String(TOTAL);
@@ -1379,8 +1380,37 @@
     return state.videoPlaying ? 0.12 : 0.52;
   }
 
+  // iOS / WKWebView ignores HTMLMediaElement.volume, so a volume "duck" would not
+  // lower the BGM there. For those devices we pause the BGM while a memory video is
+  // playing and resume it as soon as the video pauses / ends / closes.
+  var IOS_LIKE = (function () {
+    try {
+      var ua = navigator.userAgent || '';
+      return /iP(hone|ad|od)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    } catch (e) { return false; }
+  })();
+  state.iosMusicPaused = false;
+
   function musicTick() {
     if (!bgm) return;
+    if (IOS_LIKE) {
+      if (state.videoPlaying && state.musicOn && state.entered) {
+        if (!bgm.paused) {
+          state.iosMusicPaused = true;
+          try { bgm.pause(); } catch (e) {}
+        }
+        return;
+      }
+      if (state.iosMusicPaused && !state.videoPlaying) {
+        state.iosMusicPaused = false;
+        if (state.musicOn && state.musicAvailable && state.entered && bgm.paused) {
+          try {
+            var pr = bgm.play();
+            if (pr && typeof pr.catch === 'function') pr.catch(function () {});
+          } catch (e) {}
+        }
+      }
+    }
     var target = musicTarget();
     var v = bgm.volume;
     if (!isFinite(v)) v = 0;
@@ -1409,7 +1439,6 @@
       state.musicOn = true;
       state.musicAvailable = true;
       lsSet(LS_MUSIC, '1');
-      try { bgm.load(); } catch (e) {}
       startMusic();
     } else {
       state.musicOn = false;
@@ -1448,8 +1477,10 @@
     if (state.yesSound) {
       try {
         var a = new Audio(state.yesSound);
-        a.volume = 0.72;
-        a.play().catch(function () {});
+        a.volume = clamp(Number(UI.music && UI.music.sfxVolume) || 0.62, 0, 1);
+        var p = a.play();
+        if (p && typeof p.catch === 'function') p.catch(function () { playChime('yes'); });
+        a.addEventListener('error', function () { playChime('yes'); });
         return;
       } catch (e) {}
     }
